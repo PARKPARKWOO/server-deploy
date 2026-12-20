@@ -6,9 +6,16 @@ secrets:
   s3_secret_key:
     external: true
 
+x-logging: &bounded-json
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
 services:
   prometheus:
     image: prom/prometheus:v3.5.0
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -22,6 +29,7 @@ services:
         mode: 0444
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - prometheus_data:/prometheus
     ports:
       - "9090:9090"
     networks:
@@ -30,6 +38,10 @@ services:
 
   loki:
     image: grafana/loki:2.9.0
+    logging: *bounded-json
+    stop_grace_period: 1m
+    volumes:
+      - loki_data:/loki
     deploy:
       replicas: 1
       restart_policy:
@@ -40,7 +52,7 @@ services:
     networks:
       - internal-network
     configs:
-      - source: loki_config_v1
+      - source: loki_config_v2
         target: /etc/loki/loki.yaml
         mode: 0444
     secrets:
@@ -55,6 +67,7 @@ services:
 
   grafana:
     image: grafana/grafana:12.0
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -117,6 +130,10 @@ services:
 
   pyroscope:
     image: grafana/pyroscope:1.14.0
+    logging: *bounded-json
+    volumes:
+      - pyroscope_data:/data
+      - pyroscope_compactor:/data-compactor
     deploy:
       replicas: 1
       endpoint_mode: dnsrr
@@ -132,6 +149,7 @@ services:
 
   node_exporter:
     image: quay.io/prometheus/node-exporter:v1.9.1
+    logging: *bounded-json
     command:
       - '--path.rootfs=/host'
     deploy:
@@ -150,6 +168,7 @@ services:
 
   redis-exporter:
     image: oliver006/redis_exporter:v1.66.0
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -170,6 +189,7 @@ services:
 
   mysqld-exporter:
     image: prom/mysqld-exporter:v0.17.2
+    logging: *bounded-json
     entrypoint:
       - /bin/sh
       - -ec
@@ -197,6 +217,7 @@ services:
 
   kafka-exporter:
     image: danielqsj/kafka-exporter:v1.9.0
+    logging: *bounded-json
     command:
       - "--kafka.server=kafka1:9092"
     deploy:
@@ -221,12 +242,21 @@ networks:
     name: internal-network
 
 volumes:
-  prometheus_data:
+  loki_data:
     driver: local
+  prometheus_data:
+    external: true
+    name: "${PROMETHEUS_DATA_VOLUME:?load the verified Prometheus volume reference before deploy}"
+  pyroscope_data:
+    external: true
+    name: "${PYROSCOPE_DATA_VOLUME:?load the verified Pyroscope volume reference before deploy}"
+  pyroscope_compactor:
+    external: true
+    name: "${PYROSCOPE_COMPACTOR_VOLUME:?load the verified Pyroscope compactor volume reference before deploy}"
   grafana_data:
 
 configs:
   prometheus_config_v4:
     file: ./prometheus.yml
-  loki_config_v1:
+  loki_config_v2:
     file: ./loki.yml

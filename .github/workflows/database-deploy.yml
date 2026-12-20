@@ -65,8 +65,10 @@ jobs:
           CASSANDRA_USERNAME: ${{ secrets.CASSANDRA_USERNAME }}
           CASSANDRA_PASSWORD: ${{ secrets.CASSANDRA_PASSWORD }}
         run: |
-          echo "Initializing Docker Swarm (if not already initialized)..."
-          docker swarm init || echo "Swarm already initialized"
+          set -euo pipefail
+          if [[ "$ENVIRONMENT" == dev ]]; then
+            source ops/logging/load-volume-refs.sh "$ENVIRONMENT" database
+          fi
 
           if [[ "${{ env.SERVICES }}" == "all" ]]; then
             echo "Deploying all services to Swarm..."
@@ -77,4 +79,4 @@ jobs:
           fi
 
           echo "Checking deployed services..."
-          docker service ls
+          docker service ls --format '{{.Replicas}}'

@@ -61,8 +61,10 @@ jobs:
           RDBMS_PASSWORD: ${{ secrets.RDBMS_PASSWORD }}
         shell: bash
         run: |
-          echo "Initializing Docker Swarm (if not already initialized)..."
-          docker swarm init || echo "Swarm already initialized"
+          set -euo pipefail
+          if [[ "$ENVIRONMENT" == dev ]]; then
+            source ops/logging/load-volume-refs.sh "$ENVIRONMENT" observability
+          fi
 
           if [[ "${{ env.SERVICES }}" == "all" ]]; then
             echo "Deploying all services to Swarm..."
@@ -73,4 +75,4 @@ jobs:
           fi
 
           echo "Checking deployed services..."
-          docker service ls
+          docker service ls --format '{{.Replicas}}'

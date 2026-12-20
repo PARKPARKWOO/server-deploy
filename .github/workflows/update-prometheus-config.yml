@@ -11,6 +11,9 @@ on:
         options:
           - dev
           - prod
+concurrency:
+  group: apm-deploy-${{ inputs.environment }}
+  cancel-in-progress: false
 jobs:
   deploy-loki-grafana:
     runs-on: [self-hosted, label-deploy2]
@@ -34,10 +37,18 @@ jobs:
           IP_ALLOW_LIST: ${{ secrets.IP_ALLOW_LIST }}
         shell: bash
         run: |
+          set -euo pipefail
           SERVICE_NAME=${ENVIRONMENT}_prometheus
-          
-          echo "Forcing restart of '${SERVICE_NAME}' to pick up new prometheus.yml bind-mount..."
-          docker service update --force $SERVICE_NAME
+          options=()
+          if [[ "$ENVIRONMENT" == dev ]]; then
+            source ops/logging/load-volume-refs.sh "$ENVIRONMENT" prometheus
+            options+=(--log-driver json-file --log-opt max-size=20m --log-opt max-file=5)
+            mounted=$(docker service inspect --format '{{range .Spec.TaskTemplate.ContainerSpec.Mounts}}{{if eq .Target "/prometheus"}}yes{{end}}{{end}}' "$SERVICE_NAME")
+            if [[ -z "$mounted" ]]; then
+              options+=(--mount-add "type=volume,source=$PROMETHEUS_DATA_VOLUME,target=/prometheus")
+            fi
+          fi
+          docker service update --force "${options[@]}" "$SERVICE_NAME"
           
           echo "Calling Prometheus hot-reload API..."
           curl -X POST http://localhost:9090/-/reload

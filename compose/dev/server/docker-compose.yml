@@ -10,9 +10,16 @@ secrets:
   public_data_api_key:
     external: true
 
+x-logging: &bounded-json
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
 services:
   auth-server:
     image: 'wy9295/auth-server:4eea7fb49e5275a37c93b1a029b1fd186d784c4b-jvm17.0.21.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -61,6 +68,7 @@ services:
 
   find-my-pet-backend:
     image: 'wy9295/find-my-pet-backend:50f423dec22efa5bc7cfe11835b6e330e64cfedc-jvm17.0.21.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -118,6 +126,7 @@ services:
 
   barbellrobot-backend:
     image: 'wy9295/barbellrobot-backend:b7297668bc2f481036fbf1c3e83c0a8b83c9de80-jvm17.0.21.1_2'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -170,6 +179,7 @@ services:
 
   gateway:
     image: 'wy9295/gateway:885d4b5697340d637490f2417fd16f9b847fab47-jvm17.0.21.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -234,6 +244,7 @@ services:
 
   eureka:
     image: 'wy9295/eureka:273ceb3db81d3726dd9db44eb1854e19c9a2af3b-jvm17.0.21.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -246,6 +257,7 @@ services:
 
   orchestrator:
     image: 'wy9295/orchestrator:798d4981dd564532020f2371925c0f7ceadec5e9-jvm17.0.21.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -292,6 +304,7 @@ services:
 
   storage:
     image: 'wy9295/storage:b3554d410e17168607b167dab67c42afabc6b6f9-jvm21.0.13.1_2-20261220-ookbu'
+    logging: *bounded-json
     extra_hosts:
       - "bucket.platformholder.site:172.30.1.42"
     deploy:
@@ -349,6 +362,7 @@ services:
       - MINIO_INTERNAL_URL=http://minio-1:9000
   forest:
     image: 'wy9295/forest:42a8f757db498a21ad017ad40e06e4a75b4dba0f-jvm21.0.13.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       placement:
@@ -404,6 +418,7 @@ services:
 
   websocket-server:
     image: 'wy9295/websocket-server:841abc9'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -444,6 +459,7 @@ services:
 
   mirror-view-backend:
     image: 'wy9295/mirror-view-backend:e7b05b90634c8443a63eec821162cde4598fd76b-jvm21.0.13.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       placement:
@@ -499,6 +515,7 @@ services:
 
   spring-ai:
     image: 'wy9295/spring-ai:649a6bcfc762af9f99ae77dcabf57ae2ad6e26d4-jvm21.0.13.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:
@@ -546,6 +563,7 @@ services:
 
   backoffice-bff:
     image: 'wy9295/backoffice-bff:4c433b0195e4e89aafbe0da9254a1992b67f8659-jvm21.0.13.1_2-20261220-ookbu'
+    logging: *bounded-json
     deploy:
       replicas: 1
       restart_policy:

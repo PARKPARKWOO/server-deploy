@@ -10,6 +10,28 @@ common:
     kvstore:
       store: inmemory
 
+# /loki is a persistent volume shared by the WAL, index and deletion markers.
+ingester:
+  wal:
+    enabled: true
+    dir: /loki/wal
+    flush_on_shutdown: true
+
+limits_config:
+  retention_period: 720h
+  deletion_mode: disabled
+
+compactor:
+  working_directory: /loki/compactor
+  shared_store: s3
+  delete_request_store: s3
+  compaction_interval: 10m
+  retention_enabled: true
+  retention_delete_delay: 2h
+  # Keep HDD and object storage load low during the initial backlog.
+  max_compaction_parallelism: 1
+  retention_delete_worker_count: 1
+
 schema_config:
   configs:
     - from: 2020-10-24
