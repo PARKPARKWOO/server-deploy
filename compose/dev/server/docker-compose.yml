@@ -117,7 +117,7 @@ services:
       - PUBLIC_DATA_API_KEY_FILE=/run/secrets/public_data_api_key
 
   barbellrobot-backend:
-    image: 'wy9295/barbellrobot-backend:4b81f6a4d681f7eabb762d8efb5d72cef010b944'
+    image: 'wy9295/barbellrobot-backend:4b81f6a4d681f7eabb762d8efb5d72cef010b944-jvm17.0.21.1_2-20261220-ookbu'
     deploy:
       replicas: 1
       restart_policy:
