@@ -296,6 +296,9 @@ services:
       - "bucket.platformholder.site:172.30.1.42"
     deploy:
       replicas: 1
+      placement:
+        constraints:
+          - "node.role == worker"
       restart_policy:
         condition: on-failure
       update_config:
