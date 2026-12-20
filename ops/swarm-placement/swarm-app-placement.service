@@ -1,0 +1,29 @@
+[Unit]
+Description=Reconcile application placement on the Swarm manager
+After=docker.service
+ConditionPathIsSocket=/var/run/docker.sock
+ConditionPathExists=!/run/swarm-app-placement.pause
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/swarm-app-placement/placement.py --apply
+Environment=DOCKER_HOST=unix:///var/run/docker.sock
+Environment=DOCKER_CONFIG=/run/swarm-app-placement/docker-client
+Environment=PATH=/usr/bin:/bin
+RuntimeDirectory=swarm-app-placement
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+TimeoutStartSec=60
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=

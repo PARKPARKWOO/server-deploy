@@ -240,7 +240,7 @@ services:
         condition: on-failure
       placement:
         constraints:
-          - "node.hostname == my"
+          - "node.labels.app_home_eureka == eligible"
     networks:
       - internal-network
 
@@ -298,7 +298,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - "node.role == worker"
+          - "node.labels.app_home_storage == eligible"
       restart_policy:
         condition: on-failure
       update_config:
@@ -353,7 +353,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - "node.role == worker"
+          - "node.labels.app_home_forest == eligible"
       restart_policy:
         condition: on-failure
       update_config:
@@ -448,7 +448,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - "node.role == worker"
+          - "node.labels.app_home_mirror_view_backend == eligible"
       restart_policy:
         condition: on-failure
       update_config:
