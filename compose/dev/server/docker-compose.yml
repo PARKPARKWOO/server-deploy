@@ -348,6 +348,9 @@ services:
     image: 'wy9295/forest:42a8f757db498a21ad017ad40e06e4a75b4dba0f-jvm21.0.13.1_2-20261220-ookbu'
     deploy:
       replicas: 1
+      placement:
+        constraints:
+          - "node.role == worker"
       restart_policy:
         condition: on-failure
       update_config:
