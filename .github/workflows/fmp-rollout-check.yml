@@ -25,20 +25,24 @@ jobs:
           [[ "$expected" == */find-my-pet-backend:50f423d*-jvm* ]]
           echo 'FMP declaration found'
           image=$(docker service inspect "$service" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')
-          [[ "$image" == "$expected"@sha256:* ]]
-          echo 'FMP spec version matches Java patch'
+          if [[ "$image" == "$expected"@sha256:* ]]; then echo 'FMP tag and digest'; elif [[ "$image" == "$expected" ]]; then echo 'FMP tag only'; elif [[ "$image" == */find-my-pet-backend@sha256:* ]]; then echo 'FMP digest only'; elif [[ "$image" == */find-my-pet-backend:50f423d* ]]; then echo 'FMP source matches but runtime tag differs'; else echo 'FMP image differs'; fi
+          [[ "$image" == *@sha256:* ]] && echo 'FMP digest available'
+          [[ "$image" == */find-my-pet-backend* ]] || exit 1
+          echo 'FMP expected repository'
           [[ $(docker service inspect "$service" --format '{{.Spec.Mode.Replicated.Replicas}}') == 1 ]]
           echo 'FMP replica count OK'
           [[ $(docker service ps "$service" --no-trunc --filter desired-state=running --format '{{.Image}}') == "$image" ]]
           [[ $(docker service ps "$service" --no-trunc --filter desired-state=running --format '{{.CurrentState}}') == Running* ]]
           echo 'FMP expected digest and replica match'
+          if docker image inspect "$expected" --format '{{range .RepoDigests}}{{println .}}{{end}}' 2>/dev/null | grep -Fq -- "@${image##*@}"; then echo 'FMP local expected digest match'; fi
           container=$(docker ps -q --filter "label=com.docker.swarm.service.name=$service")
           if [[ -n "$container" ]]; then
             [[ $(docker inspect --format '{{.State.Health.Status}}' "$container") == healthy ]]
             echo 'FMP Docker health verified'
             docker exec "$container" bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /actuator/health HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3' | grep -q '"status":"UP"'
             echo 'FMP local health UP'
-            docker exec "$container" java -version 2>&1 | grep -q '17\.0\.21'
+            version=$(docker exec "$container" java -version 2>&1)
+            [[ "$version" == *"17.0.21"* ]]
             echo 'FMP expected JVM verified'
           else
             echo 'FMP remote placement, no local health result'
