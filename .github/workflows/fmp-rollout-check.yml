@@ -1,0 +1,35 @@
+name: Check current FMP rollout
+on:
+  push:
+    branches: [codex/fmp-check-20261221]
+permissions:
+  contents: read
+concurrency:
+  group: update-image-tag-dev
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'PARKPARKWOO/server-deploy' && github.ref == 'refs/heads/codex/fmp-check-20261221'
+    runs-on: [self-hosted, label-deploy2]
+    timeout-minutes: 3
+    steps:
+      - name: Compare FMP service and running task without logging identifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          service=dev_find-my-pet-backend
+          expected=50f423dec22efa5bc7cfe11835b6e330e64cfedc
+          image=$(docker service inspect "$service" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')
+          [[ "$image" == */find-my-pet-backend:"$expected"@sha256:* ]]
+          [[ $(docker service inspect "$service" --format '{{.Spec.Mode.Replicated.Replicas}}') == 1 ]]
+          [[ $(docker service ps "$service" --no-trunc --filter desired-state=running --format '{{.Image}}') == "$image" ]]
+          [[ $(docker service ps "$service" --no-trunc --filter desired-state=running --format '{{.CurrentState}}') == Running* ]]
+          echo 'FMP expected digest and replica match'
+          container=$(docker ps -q --filter "label=com.docker.swarm.service.name=$service")
+          if [[ -n "$container" ]]; then
+            [[ $(docker inspect --format '{{.State.Health.Status}}' "$container") == healthy ]]
+            docker exec "$container" bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /actuator/health HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3' | grep -q '"status":"UP"'
+            echo 'FMP local health UP'
+          else
+            echo 'FMP remote placement, no local health result'
+          fi
