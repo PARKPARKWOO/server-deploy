@@ -67,7 +67,7 @@ services:
       - PYROSCOPE_APPLICATION_NAME=dev-auth
 
   find-my-pet-backend:
-    image: 'wy9295/find-my-pet-backend:50f423dec22efa5bc7cfe11835b6e330e64cfedc-jvm17.0.21.1_2-20261220-ookbu'
+    image: 'wy9295/find-my-pet-backend:99746b9878e5b90962f9033a4b1d6042c4317544'
     logging: *bounded-json
     deploy:
       replicas: 1
